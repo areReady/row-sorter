@@ -21,7 +21,12 @@ People enter their name and click **Submit ranking**. The page sends the name an
 The sheet gets two tabs:
 
 - **Submissions** – one row per submission: Submission ID, Timestamp, Name, Items above red line, Rank 1, Rank 2, …
-- **Rankings** – one row per ranked item: Submission ID, Timestamp, Name, Rank, Below red line (TRUE/FALSE), then every table column. This long format is the easiest to analyze (pivot tables, average rank per item, etc.).
+- **Rankings** – one row per ranked item: Submission ID, Timestamp, Name, Rank, Below red line (TRUE/FALSE), Points, then every table column.
+- **Scores** – rebuilt after every submission: each item's place, total points, average points, average rank, times above/below the red line, and number of voters. Only each person's latest submission counts (names compared case-insensitively).
+
+### Scoring
+
+With N items, rank 1 earns N points, rank 2 earns N−1, and so on down to 1 point for the last item. Items above the person's red line earn double. The spreadsheet gets a **Rankings → Recalculate points and scores** menu to recompute everything by hand (for example after deleting test rows). This long format is the easiest to analyze (pivot tables, average rank per item, etc.).
 
 ### Setting up the Google Sheet
 
