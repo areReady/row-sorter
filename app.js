@@ -115,8 +115,12 @@
     headerRow.append(th("", "ctl"));
 
     tbody.replaceChildren();
+    const line = redLine();
     state.rows.forEach((row, r) => {
+      if (r === line) tbody.append(redLineRow());
       const tr = document.createElement("tr");
+      tr.dataset.index = r;
+      if (r >= line) tr.classList.add("below-line");
       const handle = td("⋮⋮", "handle");
       handle.title = "Drag to reorder";
       tr.append(handle, td(String(r + 1), "idx"));
@@ -130,6 +134,26 @@
       tr.append(ctl);
       tbody.append(tr);
     });
+    if (line >= state.rows.length) tbody.append(redLineRow());
+  }
+
+  // ---------- red line ----------
+  // state.redLine = how many items sit above the line (0 = line at the very top).
+  function redLine() {
+    const n = Number(state.redLine);
+    return Number.isInteger(n) ? Math.min(Math.max(n, 0), state.rows.length) : 0;
+  }
+
+  function redLineRow() {
+    const tr = document.createElement("tr");
+    tr.className = "red-line";
+    tr.dataset.redline = "1";
+    const cell = td("", "handle red-line-cell");
+    cell.colSpan = state.columns.length + 3;
+    cell.title = "Drag to move the red line";
+    cell.innerHTML = '<span class="red-line-grip">⋮⋮</span> <strong>RED LINE</strong> <span class="red-line-note">Drag me. Everything below this line is a very bad option to you.</span>';
+    tr.append(cell);
+    return tr;
   }
 
   function th(text, cls) {
@@ -190,6 +214,7 @@
 
   // ---------- mutations ----------
   function removeRow(r) {
+    if (r < redLine()) state.redLine = redLine() - 1;
     state.rows.splice(r, 1);
     save(); render();
   }
@@ -234,8 +259,15 @@
     ghostClass: "sortable-ghost",
     onEnd(evt) {
       if (evt.oldIndex === evt.newIndex) return;
-      const [moved] = state.rows.splice(evt.oldIndex, 1);
-      state.rows.splice(evt.newIndex, 0, moved);
+      // Rebuild the order (items and red line) from the rows as they now sit on the page.
+      const rows = [];
+      let line = 0;
+      for (const tr of tbody.children) {
+        if (tr.dataset.redline) line = rows.length;
+        else rows.push(state.rows[Number(tr.dataset.index)]);
+      }
+      state.rows = rows;
+      state.redLine = line;
       save(); render();
     },
   });
@@ -258,7 +290,9 @@
 
   $("export-csv").addEventListener("click", () => {
     // BOM so Excel opens UTF-8 correctly
-    const blob = new Blob(["﻿" + CSV.stringify([state.columns, ...state.rows])], { type: "text/csv;charset=utf-8" });
+    const line = redLine();
+    const table = [[...state.columns, "Below red line"], ...state.rows.map((r, i) => [...r, i >= line ? "Yes" : "No"])];
+    const blob = new Blob(["\uFEFF" + CSV.stringify(table)], { type: "text/csv;charset=utf-8" });
     download(blob, `lrpc-budget-ranking-${stamp()}.csv`);
   });
 
@@ -293,7 +327,9 @@
     e.preventDefault();
     const name = $("voter-name").value.trim();
     if (!name || !defaults.submitUrl) return;
-    if (!confirm(`Submit this ranking of ${state.rows.length} items as "${name}"?`)) return;
+    const line = redLine();
+    const below = state.rows.length - line;
+    if (!confirm(`Submit this ranking as "${name}"?\n\n${line} item${line === 1 ? "" : "s"} above the red line, ${below} below it (very bad options).`)) return;
     try { localStorage.setItem(NAME_KEY, name); } catch (_) { /* ignore */ }
 
     const btn = $("submit-btn");
@@ -304,7 +340,7 @@
       const res = await fetch(defaults.submitUrl, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ name, columns: state.columns, rows: state.rows }),
+        body: JSON.stringify({ name, columns: state.columns, rows: state.rows, redLine: line }),
       });
       const out = await res.json();
       if (!out.ok) throw new Error(out.error || "Submission failed.");
@@ -317,6 +353,16 @@
   });
 
   // ---------- PDF ----------
+  function pdfBody() {
+    const body = state.rows.map((r, i) => [i + 1, ...r]);
+    body.splice(redLine(), 0, [{
+      content: "RED LINE: items below are very bad options",
+      colSpan: state.columns.length + 1,
+      styles: { fillColor: [212, 63, 58], textColor: 255, fontStyle: "bold", halign: "center" },
+    }]);
+    return body;
+  }
+
   $("export-pdf").addEventListener("click", () => {
     const { jsPDF } = window.jspdf;
     const landscape = state.columns.length > 5;
@@ -329,7 +375,7 @@
     doc.autoTable({
       startY: 70,
       head: [["#", ...state.columns]],
-      body: state.rows.map((r, i) => [i + 1, ...r]),
+      body: pdfBody(),
       styles: { fontSize: 9, cellPadding: 5 },
       headStyles: { fillColor: [47, 111, 222] },
       columnStyles: { 0: { cellWidth: 28, halign: "right" } },

@@ -5,8 +5,9 @@
  * Deploy → New deployment → Web app (Execute as: Me, Who has access: Anyone).
  *
  * Each submission is written to two tabs:
- *   Submissions – one row per person: Name, Timestamp, Rank 1, Rank 2, …
- *   Rankings    – one row per ranked item (long format, easiest to analyze)
+ *   Submissions – one row per person: Name, Timestamp, Items above red line, Rank 1, Rank 2, …
+ *   Rankings    – one row per ranked item (long format, easiest to analyze),
+ *                 with "Below red line" = TRUE for items the person marked as very bad options
  */
 
 const SUBMISSIONS_SHEET = "Submissions";
@@ -28,18 +29,20 @@ function doPost(e) {
 
     const columns = body.columns.slice(0, MAX_COLUMNS).map(clean);
     const rows = body.rows.slice(0, MAX_ITEMS).map((r) => columns.map((_, i) => clean(Array.isArray(r) ? r[i] : "")));
+    // Number of items above the red line; blank if the page didn't send one.
+    const redLine = Number.isInteger(body.redLine) ? Math.min(Math.max(body.redLine, 0), rows.length) : "";
     const id = Utilities.getUuid();
     const ts = new Date();
     const ss = SpreadsheetApp.getActiveSpreadsheet();
 
     // Wide: one row per submission.
     const rankHeaders = rows.map((_, i) => "Rank " + (i + 1));
-    const wide = getSheet(ss, SUBMISSIONS_SHEET, ["Submission ID", "Timestamp", "Name"].concat(rankHeaders));
-    wide.appendRow([id, ts, name].concat(rows.map(label)));
+    const wide = getSheet(ss, SUBMISSIONS_SHEET, ["Submission ID", "Timestamp", "Name", "Items above red line"].concat(rankHeaders));
+    wide.appendRow([id, ts, name, redLine].concat(rows.map(label)));
 
     // Long: one row per item.
-    const long = getSheet(ss, RANKINGS_SHEET, ["Submission ID", "Timestamp", "Name", "Rank"].concat(columns));
-    const values = rows.map((r, i) => [id, ts, name, i + 1].concat(r));
+    const long = getSheet(ss, RANKINGS_SHEET, ["Submission ID", "Timestamp", "Name", "Rank", "Below red line"].concat(columns));
+    const values = rows.map((r, i) => [id, ts, name, i + 1, redLine === "" ? "" : i >= redLine].concat(r));
     long.getRange(long.getLastRow() + 1, 1, values.length, values[0].length).setValues(values);
 
     return json({ ok: true, id: id });

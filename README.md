@@ -14,12 +14,14 @@ A password-protected static web page that shows a multi-column table whose rows 
 
 ## Collecting rankings
 
+The list starts with a **red line** row at the top. Each person drags it down so that everything below it is a very bad option to them. Its position is saved with their ranking and included in CSV/PDF exports.
+
 People enter their name and click **Submit ranking**. The page sends the name and the rows, in their current order, to a Google Apps Script web app ([apps-script/Code.gs](apps-script/Code.gs)). The script adds them to a Google Sheet. Every submission is kept, so someone who submits twice appears twice. Use the latest timestamp per name.
 
 The sheet gets two tabs:
 
-- **Submissions** – one row per submission: Submission ID, Timestamp, Name, Rank 1, Rank 2, …
-- **Rankings** – one row per ranked item: Submission ID, Timestamp, Name, Rank, then every table column. This long format is the easiest to analyze (pivot tables, average rank per item, etc.).
+- **Submissions** – one row per submission: Submission ID, Timestamp, Name, Items above red line, Rank 1, Rank 2, …
+- **Rankings** – one row per ranked item: Submission ID, Timestamp, Name, Rank, Below red line (TRUE/FALSE), then every table column. This long format is the easiest to analyze (pivot tables, average rank per item, etc.).
 
 ### Setting up the Google Sheet
 
