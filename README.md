@@ -12,6 +12,25 @@ A password-protected static web page that shows a multi-column table whose rows 
 - Export the current order to CSV or PDF (via [jsPDF](https://github.com/parallax/jsPDF) + jspdf-autotable)
 - Edits are saved in the browser's localStorage, encrypted with the same key
 
+## Collecting rankings
+
+People enter their name and click **Submit ranking**. The page sends the name and the rows, in their current order, to a Google Apps Script web app ([apps-script/Code.gs](apps-script/Code.gs)). The script adds them to a Google Sheet. Every submission is kept, so someone who submits twice appears twice. Use the latest timestamp per name.
+
+The sheet gets two tabs:
+
+- **Submissions** – one row per submission: Submission ID, Timestamp, Name, Rank 1, Rank 2, …
+- **Rankings** – one row per ranked item: Submission ID, Timestamp, Name, Rank, then every table column. This long format is the easiest to analyze (pivot tables, average rank per item, etc.).
+
+### Setting up the Google Sheet
+
+1. Create a new Google Sheet.
+2. **Extensions → Apps Script**. Replace the editor contents with `apps-script/Code.gs` and save.
+3. **Deploy → New deployment**, gear icon → **Web app**. Set *Execute as*: **Me**, *Who has access*: **Anyone**. Click **Deploy** and authorize.
+4. Copy the **Web app URL** (ends in `/exec`).
+5. Rebuild `data.enc.json` with `tools/encrypt.html`, pasting that URL into **Submission URL**. The URL is stored inside the encrypted data, so only people with the password learn it.
+
+If you later edit the script, use **Deploy → Manage deployments → Edit → New version** to keep the same URL.
+
 ## How the password protection works
 
 GitHub Pages can't check passwords on the server, so the protection is done with encryption:
@@ -25,7 +44,7 @@ The page's code (HTML/JS/CSS) is public; only the data is protected. Anyone with
 ## Changing the rows (or the password)
 
 1. Open `tools/encrypt.html` (locally, or at `<site>/tools/encrypt.html`).
-2. Paste or choose a CSV, tick whether the first row is headers, enter the password, and click **Encrypt**.
+2. Paste or choose a CSV, tick whether the first row is headers, paste the submission URL, enter the password, and click **Encrypt**.
 3. Replace `data.enc.json` in the repository with the downloaded file, commit and push.
 
 Never commit the plaintext CSV or the password.
@@ -47,5 +66,6 @@ Then open http://localhost:8000.
 - `crypto.js` – password-based encryption helpers (Web Crypto API)
 - `csv.js` – CSV parsing and writing
 - `data.enc.json` – the encrypted rows
-- `tools/encrypt.html` – makes a new `data.enc.json` from a CSV
+- `tools/encrypt.html` – makes a new `data.enc.json` from a CSV (and the submission URL)
+- `apps-script/Code.gs` – Google Apps Script that saves submitted rankings to a Sheet
 - `styles.css` – styling (light and dark mode)

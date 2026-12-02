@@ -37,7 +37,13 @@
     </header>
 
     <main>
-      <p class="hint">Drag rows by the ⋮⋮ handle to reorder. Click any cell or header to edit it.</p>
+      <form id="submit-form" class="submit-bar">
+        <label for="voter-name">Your name</label>
+        <input id="voter-name" type="text" autocomplete="name" maxlength="100" required />
+        <button id="submit-btn" type="submit" class="primary">Submit ranking</button>
+        <span id="submit-status" class="submit-status" role="status"></span>
+      </form>
+      <p class="hint">Drag rows by the ⋮⋮ handle so your top choice is #1, then enter your name and submit. You can submit again to update your ranking.</p>
       <div class="table-wrap">
         <table id="grid">
           <thead><tr id="header-row"></tr></thead>

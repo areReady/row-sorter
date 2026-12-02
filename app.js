@@ -66,6 +66,7 @@
     state = (await loadSaved()) || structuredClone(defaults);
     $("lock").hidden = true;
     $("app").hidden = false;
+    setupSubmit();
     render();
   }
 
@@ -241,6 +242,50 @@
     if (!rows.length) { alert("That CSV file is empty."); return; }
     state = CSV.toTable(rows, true);
     save(); render();
+  });
+
+  // ---------- submit ranking ----------
+  const NAME_KEY = "row-sorter-name";
+
+  function setStatus(text, cls) {
+    const el = $("submit-status");
+    el.textContent = text;
+    el.className = "submit-status" + (cls ? " " + cls : "");
+  }
+
+  function setupSubmit() {
+    try { $("voter-name").value = localStorage.getItem(NAME_KEY) || ""; } catch (_) { /* ignore */ }
+    if (!defaults.submitUrl) {
+      $("submit-btn").disabled = true;
+      setStatus("Submissions aren't set up yet.");
+    }
+  }
+
+  $("submit-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = $("voter-name").value.trim();
+    if (!name || !defaults.submitUrl) return;
+    if (!confirm(`Submit this ranking of ${state.rows.length} items as "${name}"?`)) return;
+    try { localStorage.setItem(NAME_KEY, name); } catch (_) { /* ignore */ }
+
+    const btn = $("submit-btn");
+    btn.disabled = true;
+    setStatus("Submitting…");
+    try {
+      // text/plain keeps this a "simple" request, which Google Apps Script accepts cross-origin.
+      const res = await fetch(defaults.submitUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ name, columns: state.columns, rows: state.rows }),
+      });
+      const out = await res.json();
+      if (!out.ok) throw new Error(out.error || "Submission failed.");
+      setStatus(`Submitted at ${new Date().toLocaleTimeString()}. Thank you!`, "ok");
+    } catch (err) {
+      setStatus(`Couldn't submit: ${err.message}. Please try again.`, "err");
+    } finally {
+      btn.disabled = false;
+    }
   });
 
   // ---------- PDF ----------

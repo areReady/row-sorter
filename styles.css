@@ -140,3 +140,30 @@ th .col-head { display: inline-flex; align-items: center; gap: 4px; }
 .lock-card .hint { margin: 0; }
 .error { color: #d43f3a; margin: 0; min-height: 1.5em; font-size: 14px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ---------- ranking submission ---------- */
+.submit-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.submit-bar label { font-weight: 600; font-size: 14px; }
+.submit-bar input {
+  font: inherit;
+  flex: 1 1 200px;
+  max-width: 320px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+}
+.submit-status { font-size: 14px; color: var(--muted); }
+.submit-status.ok { color: #2e9a5a; }
+.submit-status.err { color: #d43f3a; }

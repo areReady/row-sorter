@@ -9,7 +9,7 @@
   <style>
     main { max-width: 720px; }
     label { display: block; margin: 12px 0 4px; font-weight: 600; }
-    textarea, input[type="password"] { width: 100%; font: 13px/1.4 ui-monospace, monospace; padding: 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); }
+    textarea, input[type="password"], input[type="url"] { width: 100%; font: 13px/1.4 ui-monospace, monospace; padding: 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); }
     textarea { height: 180px; }
     .row { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
     .row label { margin: 0; font-weight: normal; }
@@ -26,6 +26,8 @@
       <input id="file" type="file" accept=".csv,text/csv" />
       <input id="has-header" type="checkbox" checked /><label for="has-header">First row is column headers</label>
     </div>
+    <label for="submit-url">Submission URL (Google Apps Script web app, optional)</label>
+    <input id="submit-url" type="url" placeholder="https://script.google.com/macros/s/…/exec" />
     <label for="pw">Site password</label>
     <input id="pw" type="password" autocomplete="new-password" />
     <div class="row">
@@ -47,6 +49,9 @@
       if (!$("pw").value) { $("status").textContent = "Enter the password."; return; }
       $("status").textContent = "Encrypting…";
       const table = CSV.toTable(rows, $("has-header").checked);
+      // Stored inside the encrypted data so only people with the password learn the address.
+      const submitUrl = $("submit-url").value.trim();
+      if (submitUrl) table.submitUrl = submitUrl;
       const payload = await RowCrypto.encrypt(table, $("pw").value);
       const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
       const a = document.createElement("a");
