@@ -231,7 +231,7 @@
   $("export-csv").addEventListener("click", () => {
     // BOM so Excel opens UTF-8 correctly
     const blob = new Blob(["﻿" + CSV.stringify([state.columns, ...state.rows])], { type: "text/csv;charset=utf-8" });
-    download(blob, `rows-${stamp()}.csv`);
+    download(blob, `lrpc-budget-ranking-${stamp()}.csv`);
   });
 
   $("import-csv").addEventListener("change", async (e) => {
@@ -294,7 +294,7 @@
     const landscape = state.columns.length > 5;
     const doc = new jsPDF({ orientation: landscape ? "landscape" : "portrait", unit: "pt", format: "letter" });
     doc.setFontSize(14);
-    doc.text("Row Sorter export", 40, 40);
+    doc.text("LRPC Budget Ranking", 40, 40);
     doc.setFontSize(9);
     doc.setTextColor(120);
     doc.text(new Date().toLocaleString(), 40, 56);
@@ -307,7 +307,7 @@
       columnStyles: { 0: { cellWidth: 28, halign: "right" } },
       margin: { left: 40, right: 40 },
     });
-    doc.save(`rows-${stamp()}.pdf`);
+    doc.save(`lrpc-budget-ranking-${stamp()}.pdf`);
   });
 
   boot();

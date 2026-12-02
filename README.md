@@ -1,4 +1,4 @@
-# Row Sorter
+# LRPC Budget Ranking
 
 A password-protected static web page that shows a multi-column table whose rows you can drag and drop to reorder, then export as CSV or PDF.
 

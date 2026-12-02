@@ -1,5 +1,5 @@
 /**
- * Row Sorter – ranking collector.
+ * LRPC Budget Ranking – ranking collector.
  *
  * Paste this into Extensions → Apps Script of a Google Sheet, then
  * Deploy → New deployment → Web app (Execute as: Me, Who has access: Anyone).
