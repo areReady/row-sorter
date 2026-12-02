@@ -23,8 +23,8 @@
     <header class="toolbar">
       <h1>LRPC Budget Ranking</h1>
       <div class="actions">
+        <button id="full-text" type="button" aria-pressed="false">Show full text</button>
         <button id="add-row" type="button">+ Row</button>
-        <button id="add-col" type="button">+ Column</button>
         <label class="button">
           Import CSV
           <input id="import-csv" type="file" accept=".csv,text/csv" hidden />
@@ -43,7 +43,7 @@
         <button id="submit-btn" type="submit" class="primary">Submit ranking</button>
         <span id="submit-status" class="submit-status" role="status"></span>
       </form>
-      <p class="hint">Drag rows by the ⋮⋮ handle so your top choice is #1, then enter your name and submit. You can submit again to update your ranking.</p>
+      <p class="hint">Drag rows by the ⋮⋮ handle so your top choice is #1, then enter your name and submit. You can submit again to update your ranking. Hover over text to read all of it, or click <strong>Show full text</strong>.</p>
       <div class="table-wrap">
         <table id="grid">
           <thead><tr id="header-row"></tr></thead>

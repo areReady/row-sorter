@@ -7,7 +7,7 @@ A password-protected static web page that shows a multi-column table whose rows 
 - Password screen; the table data is encrypted and only decrypted in the browser
 - Drag rows by the ⋮⋮ handle to reorder (mouse and touch, via [SortableJS](https://sortablejs.github.io/Sortable/))
 - Click any cell or column header to edit it
-- Add/remove rows and columns
+- Add/remove rows; remove columns
 - Import a CSV (first row is treated as headers)
 - Export the current order to CSV or PDF (via [jsPDF](https://github.com/parallax/jsPDF) + jspdf-autotable)
 - Edits are saved in the browser's localStorage, encrypted with the same key

@@ -100,8 +100,10 @@
   function render() {
     headerRow.replaceChildren();
     headerRow.append(th("", "handle"), th("#", "idx"));
+    const widths = columnWidths();
     state.columns.forEach((name, c) => {
       const cell = document.createElement("th");
+      if (widths[c]) cell.style.width = widths[c];
       const wrap = document.createElement("span");
       wrap.className = "col-head";
       const label = editable(name, (v) => { state.columns[c] = v; save(); });
@@ -120,7 +122,7 @@
       tr.append(handle, td(String(r + 1), "idx"));
       state.columns.forEach((_, c) => {
         const cell = document.createElement("td");
-        cell.append(editable(row[c] ?? "", (v) => { state.rows[r][c] = v; save(); }));
+        cell.append(editable(row[c] ?? "", (v) => { state.rows[r][c] = v; save(); }, "cell"));
         tr.append(cell);
       });
       const ctl = td("", "ctl");
@@ -144,12 +146,31 @@
     return el;
   }
 
-  function editable(text, onChange) {
+  // Short columns get a fixed width that fits their longest value (plus room for the header's × button).
+  // The first long text column (the item name) gets 35%; any other long columns share the rest.
+  function columnWidths() {
+    let firstLong = true;
+    return state.columns.map((name, c) => {
+      const longest = Math.max(name.length + 2, ...state.rows.map((r) => String(r[c] ?? "").length));
+      if (longest <= 24) return `calc(${Math.max(longest, 6)}ch + 32px)`;
+      if (firstLong) { firstLong = false; return "35%"; }
+      return "";
+    });
+  }
+
+  function editable(text, onChange, cls) {
     const el = document.createElement("div");
     el.contentEditable = "plaintext-only";
     el.spellcheck = false;
     el.textContent = text;
-    el.addEventListener("input", () => onChange(el.textContent));
+    if (cls) {
+      el.className = cls;
+      el.title = text; // full text on hover while rows are compact
+    }
+    el.addEventListener("input", () => {
+      if (cls) el.title = el.textContent;
+      onChange(el.textContent);
+    });
     el.addEventListener("keydown", (e) => {
       if (e.key === "Enter") { e.preventDefault(); el.blur(); }
     });
@@ -187,17 +208,24 @@
     tbody.lastElementChild?.querySelector("[contenteditable]")?.focus();
   });
 
-  $("add-col").addEventListener("click", () => {
-    state.columns.push(`Column ${state.columns.length + 1}`);
-    state.rows.forEach((row) => row.push(""));
-    save(); render();
-  });
-
   $("reset").addEventListener("click", () => {
     if (!confirm("Discard your changes and restore the original rows?")) return;
     state = structuredClone(defaults);
     save(); render();
   });
+
+  // ---------- compact / full text ----------
+  const FULL_KEY = "row-sorter-full-text";
+
+  function setFullText(on) {
+    $("grid").classList.toggle("full-text", on);
+    $("full-text").textContent = on ? "Compact rows" : "Show full text";
+    $("full-text").setAttribute("aria-pressed", String(on));
+    try { localStorage.setItem(FULL_KEY, on ? "1" : ""); } catch (_) { /* ignore */ }
+  }
+
+  $("full-text").addEventListener("click", () => setFullText(!$("grid").classList.contains("full-text")));
+  try { setFullText(localStorage.getItem(FULL_KEY) === "1"); } catch (_) { setFullText(false); }
 
   // ---------- drag & drop ----------
   Sortable.create(tbody, {
