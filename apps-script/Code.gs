@@ -67,7 +67,7 @@ function getSheet(ss, name, headers) {
   return sheet;
 }
 
-// Short label for the wide tab: the first two columns, e.g. "3 – Eliminate sandwiches".
+// Short label for the wide tab: the first two columns, e.g. "3 – Item name".
 function label(row) {
   return row.slice(0, 2).filter(String).join(" – ");
 }
